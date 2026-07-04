@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HomeSync - Gestão Doméstica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Estilos personalizados para esconder a barra de scroll */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Previne que o teclado do telemóvel esconda inputs em modais */
+    .modal-scroll { max-height: calc(100vh - 4rem); overflow-y: auto; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0">
+
+  <!-- Cabeçalho (Mobile) / Barra Lateral (Desktop) -->
+  <aside class="w-full md:w-64 bg-white md:border-r border-b md:border-b-0 border-gray-200 flex-shrink-0 flex flex-col md:h-screen sticky top-0 z-30">
+    <div class="p-4 md:p-6 flex justify-between items-center md:block">
+      <div>
+        <h1 class="text-xl font-black text-gray-900 leading-tight">Home<span class="text-blue-600">Sync</span></h1>
+        <p class="text-[10px] md:text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold hidden md:block">Gestão Doméstica</p>
+      </div>
+      <div class="md:hidden text-xs font-medium text-gray-500 bg-slate-50 px-3 py-1.5 rounded-full border border-gray-200 flex items-center">
+        <i data-lucide="users" class="w-3 h-3 mr-1.5"></i> 8
+      </div>
+    </div>
+    
+    <!-- Navegação: Bottom Nav no Mobile | Sidebar no Desktop -->
+    <nav class="fixed bottom-0 left-0 right-0 md:relative md:flex flex-row md:flex-col bg-white md:bg-transparent border-t md:border-t-0 border-gray-200 justify-around md:justify-start px-2 py-2 md:px-4 md:py-0 md:pb-6 space-y-0 md:space-y-1 z-50 flex shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] md:shadow-none" id="nav-menu">
+      <button onclick="window.app.changeTab('dashboard')" id="tab-dashboard" class="nav-btn flex-1 md:w-full flex flex-col md:flex-row items-center justify-center md:justify-start py-2 md:px-3 md:py-3 text-[10px] md:text-sm font-semibold rounded-xl transition-colors bg-blue-50 text-blue-700">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1 md:mb-0 md:mr-3 text-blue-600"></i> <span>Painel</span>
+      </button>
+      <button onclick="window.app.changeTab('items')" id="tab-items" class="nav-btn flex-1 md:w-full flex flex-col md:flex-row items-center justify-center md:justify-start py-2 md:px-3 md:py-3 text-[10px] md:text-sm font-semibold rounded-xl transition-colors text-gray-500 hover:bg-gray-50">
+        <i data-lucide="package" class="w-5 h-5 mb-1 md:mb-0 md:mr-3 text-gray-400"></i> <span>Stock</span>
+      </button>
+      <button onclick="window.app.changeTab('purchases')" id="tab-purchases" class="nav-btn flex-1 md:w-full flex flex-col md:flex-row items-center justify-center md:justify-start py-2 md:px-3 md:py-3 text-[10px] md:text-sm font-semibold rounded-xl transition-colors text-gray-500 hover:bg-gray-50">
+        <i data-lucide="shopping-cart" class="w-5 h-5 mb-1 md:mb-0 md:mr-3 text-gray-400"></i> <span>Entradas</span>
+      </button>
+      <button onclick="window.app.changeTab('consumptions')" id="tab-consumptions" class="nav-btn flex-1 md:w-full flex flex-col md:flex-row items-center justify-center md:justify-start py-2 md:px-3 md:py-3 text-[10px] md:text-sm font-semibold rounded-xl transition-colors text-gray-500 hover:bg-gray-50">
+        <i data-lucide="utensils" class="w-5 h-5 mb-1 md:mb-0 md:mr-3 text-gray-400"></i> <span>Saídas</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 p-4 md:p-10 overflow-y-auto md:h-screen pb-24 md:pb-10">
+    <header class="mb-6 md:mb-8 flex justify-between items-center">
+      <h2 id="page-title" class="text-xl md:text-2xl font-bold text-gray-800 capitalize">Painel de Inteligência</h2>
+      <div class="hidden md:flex text-sm font-medium text-gray-500 bg-white px-4 py-2 rounded-full border border-gray-200 shadow-sm items-center">
+        <i data-lucide="users" class="w-4 h-4 mr-2"></i> Família: 8 pessoas
+      </div>
+    </header>
+
+    <div id="content-area">
+      <!-- O conteúdo será injetado aqui via JavaScript -->
+    </div>
+  </main>
+
+  <!-- Modal Container -->
+  <div id="modal-container" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[60]">
+    <div class="bg-white rounded-3xl p-5 md:p-8 w-full max-w-lg shadow-2xl relative modal-scroll">
+      <button onclick="window.app.closeModal()" class="absolute top-4 right-4 md:top-6 md:right-6 text-gray-400 hover:text-gray-700 bg-gray-100 p-2 rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="modal-content" class="mt-2 md:mt-0">
+        <!-- Formulários injetados aqui -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica JavaScript e Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCrApwvCwm6x7YRnoC4UGMcgqwDnAV9KQc",
+      authDomain: "homesync-57965.firebaseapp.com",
+      projectId: "homesync-57965",
+      storageBucket: "homesync-57965.firebasestorage.app",
+      messagingSenderId: "570204671904",
+      appId: "1:570204671904:web:5daf464c10d19108f29ec5"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const appIdentifier = "homesync-app"; 
+
+    const state = { user: null, activeTab: 'dashboard', items: [], purchases: [], consumptions: [] };
+    const CONSTANTS = {
+      TOTAL_PESSOAS: 8,
+      CATEGORIAS: ['Alimentos Secos', 'Proteína', 'Bebida', 'Limpeza', 'Higiene', 'Hortifruti', 'Outros'],
+      UNIDADES: ['kg', 'g', 'L', 'mL', 'pacote', 'unidade']
+    };
+
+    signInAnonymously(auth).catch(err => console.error("Erro auth:", err));
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      if (user) setupListeners();
+    });
+
+    function setupListeners() {
+      const uid = state.user.uid;
+      const itemsRef = collection(db, 'artifacts', appIdentifier, 'users', uid, 'pantry_items_v2');
+      const purchasesRef = collection(db, 'artifacts', appIdentifier, 'users', uid, 'pantry_purchases');
+      const consumptionsRef = collection(db, 'artifacts', appIdentifier, 'users', uid, 'pantry_consumptions');
+
+      onSnapshot(itemsRef, snap => { state.items = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderApp(); });
+      onSnapshot(purchasesRef, snap => { state.purchases = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderApp(); });
+      onSnapshot(consumptionsRef, snap => { state.consumptions = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderApp(); });
+    }
+
+    function formatCurrency(val) { return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'BRL' }).format(val || 0); }
+    function formatDate(dateStr) { return new Date(dateStr).toLocaleDateString('pt-PT'); }
+
+    function getKPIs() {
+      const itemsMap = state.items.reduce((acc, item) => { acc[item.id] = item; return acc; }, {});
+      const hoje = new Date();
+      const mesAtual = hoje.getMonth();
+      const anoAtual = hoje.getFullYear();
+
+      const comprasMes = state.purchases.filter(p => new Date(p.date).getMonth() === mesAtual && new Date(p.date).getFullYear() === anoAtual);
+      const consumoMes = state.consumptions.filter(c => new Date(c.date).getMonth() === mesAtual && new Date(c.date).getFullYear() === anoAtual);
+
+      const gastoTotalMes = comprasMes.reduce((acc, p) => acc + (parseFloat(p.totalValue) || 0), 0);
+      const gastoPorPessoa = gastoTotalMes / CONSTANTS.TOTAL_PESSOAS;
+
+      const priceMap = {};
+      const sortedPurchases = [...state.purchases].sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
+      sortedPurchases.forEach(p => { if(!priceMap[p.itemId]) priceMap[p.itemId] = parseFloat(p.unitValue) || 0; });
+
+      const valorConsumidoMes = consumoMes.reduce((acc, c) => acc + (parseFloat(c.quantity) * (priceMap[c.itemId] || 0)), 0);
+
+      const custosCat = comprasMes.reduce((acc, p) => {
+        const item = itemsMap[p.itemId];
+        if (item) acc[item.category] = (acc[item.category] || 0) + parseFloat(p.totalValue);
+        return acc;
+      }, {});
+      
+      const custosPorCategoria = Object.entries(custosCat).sort((a, b) => b[1] - a[1]);
+      const itensAbaixoMinimo = state.items.filter(item => item.currentStock <= item.minStock);
+
+      const consumoAgrupado = consumoMes.reduce((acc, c) => {
+        acc[c.itemId] = (acc[c.itemId] || 0) + parseFloat(c.quantity);
+        return acc;
+      }, {});
+      
+      const topConsumidos = Object.entries(consumoAgrupado)
+        .map(([id, qtd]) => ({ item: itemsMap[id], qtd }))
+        .filter(x => x.item).sort((a, b) => b.qtd - a.qtd).slice(0, 10);
+
+      return { gastoTotalMes, gastoPorPessoa, custosPorCategoria, itensAbaixoMinimo, topConsumidos, itemsMap, valorConsumidoMes };
+    }
+
+    function renderApp() {
+      const content = document.getElementById('content-area');
+      const title = document.getElementById('page-title');
+      
+      switch(state.activeTab) {
+        case 'dashboard': title.innerText = "Painel de Inteligência"; content.innerHTML = renderDashboard(); break;
+        case 'items': title.innerText = "Controlo de Stock"; content.innerHTML = renderItemsTable(); break;
+        case 'purchases': title.innerText = "Registo de Compras"; content.innerHTML = renderPurchases(); break;
+        case 'consumptions': title.innerText = "Registo de Consumo"; content.innerHTML = renderConsumptions(); break;
+      }
+      lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const { gastoTotalMes, gastoPorPessoa, custosPorCategoria, itensAbaixoMinimo, topConsumidos, valorConsumidoMes } = getKPIs();
+      
+      let categoriasHtml = custosPorCategoria.length === 0 ? `<p class="text-gray-400 text-sm">Sem dados este mês.</p>` : '';
+      custosPorCategoria.forEach(([cat, valor]) => {
+        const pct = Math.min((valor / gastoTotalMes) * 100, 100);
+        categoriasHtml += `
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span class="font-medium text-gray-600">${cat}</span><span class="font-bold text-gray-800">${formatCurrency(valor)}</span></div>
+            <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: ${pct}%"></div></div>
+          </div>`;
+      });
+
+      let topConsumidosHtml = topConsumidos.length === 0 ? `<tr><td colspan="3" class="py-4 text-gray-400 text-center text-sm">Sem consumos.</td></tr>` : '';
+      topConsumidos.forEach(({item, qtd}) => {
+        topConsumidosHtml += `
+          <tr class="border-b border-gray-50 last:border-0 text-sm md:text-base">
+            <td class="py-3 font-medium text-gray-800">${item.name}</td>
+            <td class="py-3 text-gray-500 hidden sm:table-cell">${item.category}</td>
+            <td class="py-3 text-right font-bold text-blue-600">${qtd} <span class="text-xs text-gray-400 font-normal">${item.unit}</span></td>
+          </tr>`;
+      });
+
+      return `
+        <div class="space-y-6">
+          <!-- Modificado para telemóvel: grelha de 2 colunas -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+            <div class="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100">
+              <div class="flex items-center justify-between mb-1 md:mb-2">
+                <span class="text-[11px] md:text-sm text-gray-500 font-medium leading-tight">Entradas (Gasto)</span>
+                <i data-lucide="shopping-cart" class="text-emerald-500 w-4 h-4 md:w-5 md:h-5"></i>
+              </div>
+              <span class="text-lg md:text-2xl font-bold text-gray-800 block truncate">${formatCurrency(gastoTotalMes)}</span>
+            </div>
+
+            <div class="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100">
+              <div class="flex items-center justify-between mb-1 md:mb-2">
+                <span class="text-[11px] md:text-sm text-gray-500 font-medium leading-tight">Saídas (Consumo)</span>
+                <i data-lucide="trending-down" class="text-rose-500 w-4 h-4 md:w-5 md:h-5"></i>
+              </div>
+              <span class="text-lg md:text-2xl font-bold text-gray-800 block truncate">${formatCurrency(valorConsumidoMes)}</span>
+            </div>
+            
+            <div class="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100">
+              <div class="flex items-center justify-between mb-1 md:mb-2">
+                <span class="text-[11px] md:text-sm text-gray-500 font-medium leading-tight">Por Pessoa</span>
+                <i data-lucide="users" class="text-indigo-500 w-4 h-4 md:w-5 md:h-5"></i>
+              </div>
+              <span class="text-lg md:text-2xl font-bold text-gray-800 block truncate">${formatCurrency(gastoPorPessoa)}</span>
+            </div>
+            
+            <div class="bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-gray-100">
+              <div class="flex items-center justify-between mb-1 md:mb-2">
+                <span class="text-[11px] md:text-sm text-gray-500 font-medium leading-tight">Prev. Próx Mês</span>
+                <i data-lucide="trending-up" class="text-blue-500 w-4 h-4 md:w-5 md:h-5"></i>
+              </div>
+              <span class="text-lg md:text-2xl font-bold text-gray-800 block truncate">${formatCurrency(gastoTotalMes * 1.05)}</span>
+            </div>
+            
+            <div class="col-span-2 lg:col-span-1 bg-rose-50 p-3 md:p-4 rounded-2xl shadow-sm border border-rose-100 flex flex-row lg:flex-col justify-between items-center lg:items-start">
+              <div class="flex items-center lg:mb-2">
+                <span class="text-[13px] md:text-sm text-rose-600 font-medium mr-2 lg:mr-0">Para Repor</span>
+                <i data-lucide="alert-triangle" class="text-rose-500 w-4 h-4 md:w-5 md:h-5"></i>
+              </div>
+              <span class="text-xl md:text-2xl font-bold text-rose-700">${itensAbaixoMinimo.length} itens</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 col-span-1">
+              <h3 class="text-base md:text-lg font-bold text-gray-800 mb-4 flex items-center"><i data-lucide="tag" class="w-4 h-4 md:w-5 md:h-5 mr-2 text-gray-400"></i> Custo por Categoria</h3>
+              <div class="space-y-4">${categoriasHtml}</div>
+            </div>
+            <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2 overflow-hidden">
+              <h3 class="text-base md:text-lg font-bold text-gray-800 mb-4 flex items-center"><i data-lucide="utensils" class="w-4 h-4 md:w-5 md:h-5 mr-2 text-gray-400"></i> Mais Consumidos</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap md:whitespace-normal">
+                  <thead>
+                    <tr class="border-b border-gray-100 text-gray-500 text-xs md:text-sm">
+                      <th class="pb-2 font-semibold">Item</th>
+                      <th class="pb-2 font-semibold hidden sm:table-cell">Categoria</th>
+                      <th class="pb-2 font-semibold text-right">Qtd Consumida</th>
+                    </tr>
+                  </thead>
+                  <tbody>${topConsumidosHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderItemsTable() {
+      let rows = '';
+      state.items.forEach(item => {
+        const isLow = item.currentStock <= item.minStock;
+        const statusHtml = isLow 
+          ? `<span class="inline-flex items-center text-[10px] md:text-xs font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-full"><i data-lucide="alert-triangle" class="w-3 h-3 mr-1"></i> Repor</span>`
+          : `<span class="inline-flex items-center text-[10px] md:text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">OK</span>`;
+          
+        rows += `
+          <tr class="hover:bg-gray-50 border-b border-gray-50 text-sm md:text-base">
+            <td class="p-3 md:p-4 font-medium text-gray-800">${item.name}</td>
+            <td class="p-3 md:p-4 text-gray-500 hidden sm:table-cell"><span class="bg-gray-100 px-2 py-1 rounded-md text-xs">${item.category}</span></td>
+            <td class="p-3 md:p-4 text-center text-gray-500 hidden md:table-cell">${item.minStock} ${item.unit}</td>
+            <td class="p-3 md:p-4 text-right font-bold ${isLow ? 'text-rose-600' : 'text-emerald-600'}">${item.currentStock} <span class="text-xs text-gray-400 font-normal">${item.unit}</span></td>
+            <td class="p-3 md:p-4 text-center">${statusHtml}</td>
+          </tr>`;
+      });
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col h-auto overflow-hidden">
+          <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-gray-50">
+            <h3 class="font-bold text-gray-700">Stock Atual</h3>
+            <button onclick="window.app.openModal('item')" class="bg-blue-600 text-white w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-blue-700 transition shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i> Novo Item
+            </button>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left whitespace-nowrap md:whitespace-normal">
+              <thead class="bg-white text-gray-500 text-xs md:text-sm border-b border-gray-100">
+                <tr>
+                  <th class="p-3 md:p-4 font-semibold">Produto</th>
+                  <th class="p-3 md:p-4 font-semibold hidden sm:table-cell">Categoria</th>
+                  <th class="p-3 md:p-4 font-semibold text-center hidden md:table-cell">Min.</th>
+                  <th class="p-3 md:p-4 font-semibold text-right">Atual</th>
+                  <th class="p-3 md:p-4 font-semibold text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">${rows || '<tr><td colspan="5" class="p-6 text-center text-gray-400">Nenhum item registado.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPurchases() {
+      const { itemsMap } = getKPIs();
+      let rows = '';
+      [...state.purchases].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(p => {
+        const item = itemsMap[p.itemId];
+        rows += `
+          <tr class="hover:bg-gray-50 border-b border-gray-50 text-sm md:text-base">
+            <td class="p-3 md:p-4 text-gray-600">${formatDate(p.date)}</td>
+            <td class="p-3 md:p-4 font-medium text-gray-800">${item?.name || 'Removido'}</td>
+            <td class="p-3 md:p-4 text-gray-500 hidden md:table-cell">${p.supplier || '-'}</td>
+            <td class="p-3 md:p-4 text-right font-medium text-emerald-600">+${p.quantity} <span class="text-xs text-gray-400 font-normal hidden sm:inline">${item?.unit || ''}</span></td>
+            <td class="p-3 md:p-4 text-right font-bold text-gray-800">${formatCurrency(p.totalValue)}</td>
+          </tr>`;
+      });
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+          <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-gray-50">
+            <h3 class="font-bold text-gray-700">Entradas (Compras)</h3>
+            <button onclick="window.app.openModal('purchase')" class="bg-emerald-600 text-white w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-emerald-700 transition shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i> Registar Compra
+            </button>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left whitespace-nowrap md:whitespace-normal">
+              <thead class="bg-white text-gray-500 text-xs md:text-sm border-b border-gray-100">
+                <tr>
+                  <th class="p-3 md:p-4 font-semibold">Data</th><th class="p-3 md:p-4 font-semibold">Item</th>
+                  <th class="p-3 md:p-4 font-semibold hidden md:table-cell">Local</th>
+                  <th class="p-3 md:p-4 font-semibold text-right">Qtd</th><th class="p-3 md:p-4 font-semibold text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">${rows || '<tr><td colspan="5" class="p-6 text-center text-gray-400">Nenhuma compra registada.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConsumptions() {
+      const { itemsMap } = getKPIs();
+      let rows = '';
+      [...state.consumptions].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(c => {
+        const item = itemsMap[c.itemId];
+        rows += `
+          <tr class="hover:bg-gray-50 border-b border-gray-50 text-sm md:text-base">
+            <td class="p-3 md:p-4 text-gray-600">${formatDate(c.date)}</td>
+            <td class="p-3 md:p-4 font-medium text-gray-800">${item?.name || 'Removido'}</td>
+            <td class="p-3 md:p-4 text-gray-500 hidden sm:table-cell">${c.responsible || '-'}</td>
+            <td class="p-3 md:p-4 text-right font-medium text-rose-600">-${c.quantity} <span class="text-xs text-gray-400 font-normal hidden sm:inline">${item?.unit || ''}</span></td>
+          </tr>`;
+      });
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+          <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-gray-50">
+            <h3 class="font-bold text-gray-700">Saídas (Consumo)</h3>
+            <button onclick="window.app.openModal('consumption')" class="bg-rose-600 text-white w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-rose-700 transition shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i> Registar Consumo
+            </button>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left whitespace-nowrap md:whitespace-normal">
+              <thead class="bg-white text-gray-500 text-xs md:text-sm border-b border-gray-100">
+                <tr>
+                  <th class="p-3 md:p-4 font-semibold">Data</th><th class="p-3 md:p-4 font-semibold">Item</th>
+                  <th class="p-3 md:p-4 font-semibold hidden sm:table-cell">Responsável/Obs</th><th class="p-3 md:p-4 font-semibold text-right">Qtd Utilizada</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">${rows || '<tr><td colspan="4" class="p-6 text-center text-gray-400">Nenhum consumo registado.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Ações Globais exportadas para o HTML
+    window.app = {
+      changeTab: (tabId) => {
+        state.activeTab = tabId;
+        const baseClass = "nav-btn flex-1 md:w-full flex flex-col md:flex-row items-center justify-center md:justify-start py-2 md:px-3 md:py-3 text-[10px] md:text-sm font-semibold rounded-xl transition-colors";
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.className = `${baseClass} text-gray-500 hover:bg-gray-50`;
+          const icon = btn.querySelector('svg') || btn.querySelector('i');
+          if (icon) icon.classList.replace('text-blue-600', 'text-gray-400');
+        });
+        
+        const activeBtn = document.getElementById(`tab-${tabId}`);
+        activeBtn.className = `${baseClass} bg-blue-50 text-blue-700`;
+        const activeIcon = activeBtn.querySelector('svg') || activeBtn.querySelector('i');
+        if (activeIcon) activeIcon.classList.replace('text-gray-400', 'text-blue-600');
+
+        renderApp();
+      },
+
+      openModal: (type) => {
+        const container = document.getElementById('modal-container');
+        const content = document.getElementById('modal-content');
+        container.classList.remove('hidden');
+
+        // Classes reutilizáveis para inputs em ecrãs pequenos
+        const inputClass = "w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:border-transparent outline-none bg-gray-50 focus:bg-white transition-all text-sm";
+        const labelClass = "block text-xs md:text-sm font-semibold text-gray-700 mb-1.5";
+
+        if (type === 'item') {
+          content.innerHTML = `
+            <form onsubmit="window.app.saveItem(event)">
+              <h2 class="text-lg md:text-xl font-bold mb-5 text-gray-800">Registar Novo Item</h2>
+              <div class="space-y-4">
+                <div><label class="${labelClass}">Nome do Produto</label><input type="text" id="itemName" class="${inputClass} focus:ring-blue-500" placeholder="Ex: Arroz Agulha" required /></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="${labelClass}">Categoria</label>
+                    <select id="itemCat" class="${inputClass} focus:ring-blue-500">${CONSTANTS.CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+                  </div>
+                  <div>
+                    <label class="${labelClass}">Unidade de Medida</label>
+                    <select id="itemUnit" class="${inputClass} focus:ring-blue-500">${CONSTANTS.UNIDADES.map(u => `<option value="${u}">${u}</option>`).join('')}</select>
+                  </div>
+                </div>
+                <div><label class="${labelClass}">Stock Mínimo (Aviso)</label><input type="number" step="0.01" id="itemMin" class="${inputClass} focus:ring-blue-500" placeholder="Ex: 2" required /></div>
+              </div>
+              <button type="submit" class="w-full mt-6 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-sm">Guardar Item</button>
+            </form>
+          `;
+        } else if (type === 'purchase') {
+          content.innerHTML = `
+            <form onsubmit="window.app.savePurchase(event)">
+              <h2 class="text-lg md:text-xl font-bold mb-5 text-gray-800">Registar Compra</h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="${labelClass}">Item Comprado</label>
+                  <select id="purItemId" class="${inputClass} focus:ring-emerald-500" required>
+                    <option value="">Selecione um item...</option>
+                    ${state.items.map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label class="${labelClass}">Data</label><input type="date" id="purDate" value="${new Date().toISOString().split('T')[0]}" class="${inputClass} focus:ring-emerald-500" required /></div>
+                  <div><label class="${labelClass}">Quantidade Comprada</label><input type="number" step="0.01" id="purQtd" class="${inputClass} focus:ring-emerald-500" placeholder="Ex: 5" required /></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label class="${labelClass}">Valor Total Gasto (R$)</label><input type="number" step="0.01" id="purTotal" class="${inputClass} focus:ring-emerald-500" placeholder="Ex: 25.50" required /></div>
+                  <div><label class="${labelClass}">Fornecedor / Local</label><input type="text" id="purSupplier" class="${inputClass} focus:ring-emerald-500" placeholder="Opcional" /></div>
+                </div>
+              </div>
+              <button type="submit" class="w-full mt-6 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 shadow-sm">Confirmar Entrada</button>
+            </form>
+          `;
+        } else if (type === 'consumption') {
+          content.innerHTML = `
+            <form onsubmit="window.app.saveConsumption(event)">
+              <h2 class="text-lg md:text-xl font-bold mb-5 text-gray-800">Registar Consumo</h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="${labelClass}">Item Utilizado</label>
+                  <select id="conItemId" class="${inputClass} focus:ring-rose-500" required>
+                    <option value="">Selecione um item...</option>
+                    ${state.items.map(i => `<option value="${i.id}">${i.name} (Disponível: ${i.currentStock} ${i.unit})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label class="${labelClass}">Data do Consumo</label><input type="date" id="conDate" value="${new Date().toISOString().split('T')[0]}" class="${inputClass} focus:ring-rose-500" required /></div>
+                  <div><label class="${labelClass}">Quantidade Utilizada</label><input type="number" step="0.01" id="conQtd" class="${inputClass} focus:ring-rose-500" placeholder="Ex: 1.5" required /></div>
+                </div>
+                <div><label class="${labelClass}">Pessoa / Refeição (Opcional)</label><input type="text" id="conResp" class="${inputClass} focus:ring-rose-500" placeholder="Ex: Jantar - Joana" /></div>
+              </div>
+              <button type="submit" class="w-full mt-6 bg-rose-600 text-white font-bold py-3 rounded-xl hover:bg-rose-700 shadow-sm">Confirmar Saída</button>
+            </form>
+          `;
+        }
+      },
+
+      closeModal: () => document.getElementById('modal-container').classList.add('hidden'),
+
+      saveItem: async (e) => {
+        e.preventDefault();
+        if(!state.user) return;
+        const newItem = { name: document.getElementById('itemName').value, category: document.getElementById('itemCat').value, unit: document.getElementById('itemUnit').value, minStock: parseFloat(document.getElementById('itemMin').value) || 0, currentStock: 0 };
+        await setDoc(doc(db, 'artifacts', appIdentifier, 'users', state.user.uid, 'pantry_items_v2', Date.now().toString()), newItem);
+        window.app.closeModal();
+      },
+      
+      savePurchase: async (e) => {
+        e.preventDefault();
+        if(!state.user) return;
+        const itemId = document.getElementById('purItemId').value, qtd = parseFloat(document.getElementById('purQtd').value), total = parseFloat(document.getElementById('purTotal').value);
+        const newPurchase = { itemId, date: document.getElementById('purDate').value, supplier: document.getElementById('purSupplier').value, quantity: qtd, totalValue: total, unitValue: total / qtd, timestamp: Date.now() };
+        await setDoc(doc(db, 'artifacts', appIdentifier, 'users', state.user.uid, 'pantry_purchases', Date.now().toString()), newPurchase);
+        
+        const item = state.items.find(i => i.id === itemId);
+        if (item) await setDoc(doc(db, 'artifacts', appIdentifier, 'users', state.user.uid, 'pantry_items_v2', item.id), { ...item, currentStock: (item.currentStock || 0) + qtd }, { merge: true });
+        window.app.closeModal();
+      },
+
+      saveConsumption: async (e) => {
+        e.preventDefault();
+        if(!state.user) return;
+        const itemId = document.getElementById('conItemId').value, qtd = parseFloat(document.getElementById('conQtd').value);
+        const newConsumption = { itemId, date: document.getElementById('conDate').value, responsible: document.getElementById('conResp').value, quantity: qtd, timestamp: Date.now() };
+        await setDoc(doc(db, 'artifacts', appIdentifier, 'users', state.user.uid, 'pantry_consumptions', Date.now().toString()), newConsumption);
+        
+        const item = state.items.find(i => i.id === itemId);
+        if (item) await setDoc(doc(db, 'artifacts', appIdentifier, 'users', state.user.uid, 'pantry_items_v2', item.id), { ...item, currentStock: Math.max(0, (item.currentStock || 0) - qtd) }, { merge: true });
+        window.app.closeModal();
+      }
+    };
+    
+    lucide.createIcons();
+  </script>
+</body>
+</html>
